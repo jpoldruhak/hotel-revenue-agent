@@ -1,0 +1,8 @@
+langchain
+langgraph
+langchain-openai
+langchain-community
+langchain-tavily
+wolframalpha
+sqlalchemy
+python-dotenv
