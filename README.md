@@ -1,9 +1,50 @@
-🏨 AI Hotel Revenue Agent (Trnava Edition)Tento projekt predstavuje inteligentného agenta pre Revenue Management, postaveného na frameworku LangGraph. Agent automatizuje proces analýzy trhu v Trnave, porovnáva internú obsadenosť s cenami konkurencie na Booking.com a navrhuje optimálnu cenovú stratégiu pomocou Wolfram Alpha.🚀 Hlavné funkcieInteraktívny Brain (GPT-4o-mini): Agent komunikuje v prirodzenom jazyku a chápe kontext hotelového biznisu.Real-time Market Monitoring: Cez rozhranie Tavily skenuje aktuálne ceny 11 kľúčových konkurentov v Trnave priamo na Booking.com.Interná SQL Databáza: Sleduje obsadenosť a základné ceny hotela na celý rok 2026.Matematická Presnosť: Výpočty cenovej elasticity a priemerov deleguje na Wolfram Alpha, čím eliminuje chyby LLM v matematike.Dockerized: Celá aplikácia beží v izolovanom kontajneri, pripravená na okamžité nasadenie.🧠 Cenová logika (Strategy)Agent nie je len "chatbot", riadi sa prísnou biznis logikou definovanou v systéme:Obsadenosť hotelaNavrhovaná stratégiaPod 50 %Cena na úrovni trhového priemeru (Market Avg)50 % – 80 %Market Avg + 10 %Nad 80 %Market Avg + 25 %🛠 Technický StackFramework: LangGraph (Stateful Multi-Actor Applications)LLM: OpenAI GPT-4o-miniSearch Engine: Tavily AI (cielené na Booking.com)Math Engine: Wolfram Alpha APIDatabase: SQLite 3Runtime: Docker & Docker Compose📦 Inštalácia a spustenie1. Príprava prostrediaVytvorte súbor .env v koreňovom priečinku a vložte svoje API kľúče:Fragment kóduOPENAI_API_KEY=sk-...
+# 🏨 AI Hotel Revenue Agent (Trnava Edition)
+
+Tento projekt predstavuje inteligentného agenta pre **Revenue Management**, postaveného na frameworku **LangGraph**. Agent automatizuje proces analýzy trhu v Trnave, porovnáva internú obsadenosť s cenami konkurencie na **Booking.com** a navrhuje optimálnu cenovú stratégiu pomocou **Wolfram Alpha**.
+
+
+
+---
+
+## 🚀 Hlavné funkcie
+
+* **Interaktívny Brain (GPT-4o-mini):** Agent komunikuje v prirodzenom jazyku a chápe kontext hotelového biznisu.
+* **Real-time Market Monitoring:** Cez rozhranie **Tavily** skenuje aktuálne ceny 11 kľúčových konkurentov v Trnave priamo na Booking.com.
+* **Interná SQL Databáza:** Sleduje obsadenosť a základné ceny hotela na celý rok 2026.
+* **Matematická Presnosť:** Výpočty cenovej elasticity a priemerov deleguje na **Wolfram Alpha**, čím eliminuje chyby LLM v matematike.
+* **Dockerized:** Celá aplikácia beží v izolovanom kontajneri, pripravená na okamžité nasadenie.
+
+---
+
+## 🧠 Cenová logika (Strategy)
+
+Agent nie je len "chatbot", riadi sa prísnou biznis logikou definovanou v systéme:
+
+| Obsadenosť hotela | Navrhovaná stratégia |
+| :--- | :--- |
+| **Pod 50 %** | Cena na úrovni trhového priemeru (Market Avg) |
+| **50 % – 80 %** | Market Avg + **10 %** |
+| **Nad 80 %** | Market Avg + **25 %** |
+
+---
+
+## 🛠 Technický Stack
+
+* **Framework:** LangGraph (Stateful Multi-Actor Applications)
+* **LLM:** OpenAI GPT-4o-mini
+* **Search Engine:** Tavily AI (cielené na Booking.com)
+* **Math Engine:** Wolfram Alpha API
+* **Database:** SQLite 3
+* **Runtime:** Docker & Docker Compose
+
+---
+
+## 📦 Inštalácia a spustenie
+
+### 1. Príprava prostredia
+Vytvorte súbor `.env` v koreňovom priečinku a vložte svoje API kľúče (použite `.env.example` ako šablónu):
+
+```env
+OPENAI_API_KEY=sk-...
 TAVILY_API_KEY=tvly-...
 WOLFRAM_ALPHA_APPID=...
-2. Spustenie cez DockerPre interaktívny režim (pýtanie sa otázok) použite nasledujúce príkazy:Bash# Zostavenie obrazu
-docker compose build
-
-# Spustenie interaktívneho agenta
-docker compose run --rm hotel_agent
-📊 Sledovaná konkurencia (Compset)Agent v Trnave prioritne monitoruje týchto 11 ubytovacích zariadení:Holiday Inn, Hotel Empire, Hotel Arena, Hotel Spectrum, Hotel Saint Michael, La Pension, LONDON Boutique, Hotel Barbakan, Hotel Sheylys, Hotel Maxplaza, Penzión Patriot.📂 Štruktúra projektusrc/main.py - Hlavná logika agenta a definícia nástrojov.src/database.py - Správa SQLite databázy a generovanie cien na rok 2026.data/ - Perzistentné úložisko pre databázový súbor.Dockerfile & docker-compose.yaml - Konfigurácia prostredia.
