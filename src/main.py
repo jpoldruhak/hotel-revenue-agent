@@ -8,68 +8,99 @@ from langgraph.prebuilt import create_react_agent
 from langchain_community.tools.tavily_search import TavilySearchResults
 from database import init_db, get_hotel_data
 
+# Načítanie premenných
 load_dotenv()
 
-# --- TOOL 1: SQL ---
+# 1. KOMPLETNÝ COMPSET (Tvoj zoznam 11 hotelov v Trnave)
+TRNAVA_COMPSET = [
+    "Holiday Inn Trnava by IHG",
+    "Saint Michael Boutique & Garni Hotel Trnava",
+    "Hotel Arena",
+    "Hotel SPECTRUM",
+    "Hotel Barbakan",
+    "Hotel SHEYLYS",
+    "La Pension",
+    "LONDON Boutique hotel & Restaurant",
+    "Hotel MAXPLAZA",
+    "Hotel EMPIRE",
+    "Penzión Patriot"
+]
+
+# 2. DEFINÍCIA NÁSTROJOV (TOOLS)
+
 @tool
-def check_internal_occupancy(date: str):
-    """Zistí obsadenosť a cenu nášho hotela (formát YYYY-MM-DD)."""
-    data = get_hotel_data(date)
+def check_internal_status(date_str: str):
+    """Zistí našu obsadenosť a aktuálnu cenu pre konkrétny dátum (YYYY-MM-DD)."""
+    data = get_hotel_data(date_str)
     if data:
-        return f"Náš hotel: Obsadenosť {data[1]}%, Cena {data[2]}€."
-    return "Žiadne interné dáta pre tento dátum."
+        return f"Náš hotel: Obsadenosť {data[1]}%, Aktuálna cena {data[2]}€."
+    return "Dáta pre tento dátum v DB chýbajú."
 
-# --- TOOL 2: Search ---
-search_tool = TavilySearchResults(max_results=3)
+# Vyhľadávač (bez @tool dekorátora, max 5 výsledkov pre stabilitu)
+search_tool = TavilySearchResults(
+    max_results=5,
+    search_depth="basic",
+    include_domains=["booking.com"]
+)
 
-# --- TOOL 3: Wolfram Alpha (Priame API volanie bez bugov) ---
 @tool
 def calculate_math(query: str):
-    """Použi na matematické výpočty, percentá a analýzu tržieb."""
+    """Matematický nástroj na výpočet priemerov a finálnych cien cez Wolfram Alpha."""
     appid = os.getenv("WOLFRAM_ALPHA_APPID")
-    # Používame Short Answers API, ktoré je rýchle a stabilné
     url = f"http://api.wolframalpha.com/v1/result?appid={appid}&i={query}"
     try:
-        response = requests.get(url)
-        if response.status_code == 200:
-            return response.text
-        else:
-            return f"Wolfram Alpha nemohol vypočítať výsledok (Status: {response.status_code})."
-    except Exception as e:
-        return f"Chyba pri komunikácii s Wolfram Alpha: {str(e)}"
+        response = requests.get(url, timeout=10)
+        return response.text if response.status_code == 200 else "Chyba výpočtu."
+    except:
+        return "Matematický modul nedostupný."
 
-# Inicializácia
-init_db()
-model = ChatOpenAI(model="gpt-4o", temperature=0)
-tools = [check_internal_occupancy, search_tool, calculate_math]
-
-# Vytvorenie agenta
-agent_executor = create_react_agent(model, tools)
+# 3. HLAVNÁ FUNKCIA A LOGIKA
 
 def main():
-    print("\n--- 🏨 HOTEL REVENUE AGENT ONLINE ---")
-    query = (
-        "Analyzuj 17. marec 2026. Zisti našu obsadenosť v DB, "
-        "nájdi ceny 4* hotelov v Bratislave na webe a navrhni "
-        "optimálnu cenu pomocou Wolframu. Ak máme nad 80% obsadenosť, "
-        "navrhni zvýšenie ceny o 15%."
+    init_db()
+    # gpt-4o-mini je ideálny na spracovanie dlhších zoznamov mien
+    model = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    
+    # Prísna logika pre prácu s veľkým počtom konkurentov
+    system_message = (
+        "Si Revenue Manager hotela v Trnave. Tvojou úlohou je navrhnúť cenu. "
+        f"Sleduješ túto konkurenciu: {', '.join(TRNAVA_COMPSET)}. "
+        "\nPOSTUPUJ TAKTO:\n"
+        "1. Zisti našu obsadenosť cez 'check_internal_status'.\n"
+        "2. Nájdi ceny čo najviac hotelov z nášho zoznamu na Booking.com (stačí, ak nájdeš aspoň 3-4 kľúčové).\n"
+        "3. Z nájdených cien vypočítaj trhový priemer (Market Avg).\n"
+        "4. APLIKUJ CENOVÉ PRAVIDLO:\n"
+        "   - Obsadenosť < 50% => Navrhni cenu = Market Avg.\n"
+        "   - Obsadenosť 50-80% => Navrhni cenu = Market Avg + 10%.\n"
+        "   - Obsadenosť > 80% => Navrhni cenu = Market Avg + 25%.\n"
+        "VÝSLEDOK: Vypíš prehľad nájdených cien konkurencie a tvoj finálny zaokrúhlený návrh."
     )
-    
-    print(f"Spúšťam analýzu trhu...\n")
-    
-    try:
-        # Spustenie agenta
-        result = agent_executor.invoke({"messages": [("user", query)]})
-        
-        print("\n--- 🧠 VÝSLEDOK ANALÝZY ---")
-        print(result["messages"][-1].content)
-    except Exception as e:
-        print(f"\n❌ Došlo k chybe pri behu agenta: {e}")
-    
-    # Udrží kontajner nažive (zelený v Docker Desktop)
-    print("\n✅ Hotovo. Kontajner zostáva bežať pre tvoju kontrolu (CTRL+C pre ukončenie).")
+
+    # Inicializácia agenta
+    tools = [check_internal_status, search_tool, calculate_math]
+    agent_executor = create_react_agent(model, tools, prompt=system_message)
+
+    print("\n" + "="*60)
+    print("🏨 TRNAVA REVENUE AGENT v2.1 (Full Compset Edition)")
+    print("="*60)
+    print("Zadaj dátum (napr. 2026-03-17) alebo 'koniec'.")
+
     while True:
-        time.sleep(10)
+        try:
+            user_input = input("\n👤 Tvoja otázka: ")
+            if user_input.lower() in ['koniec', 'exit', 'quit']: 
+                print("Systém sa vypína...")
+                break
+            if not user_input.strip(): continue
+
+            print(f"🤖 Agent prehľadáva Booking.com a analyzuje 11 hotelov...\n")
+            result = agent_executor.invoke({"messages": [("user", user_input)]})
+            
+            print("\n--- 🧠 VÝSLEDOK ANALÝZY A ODPORÚČANIE ---")
+            print(result["messages"][-1].content)
+            
+        except KeyboardInterrupt: break
+        except Exception as e: print(f"\n❌ Chyba: {e}")
 
 if __name__ == "__main__":
     main()

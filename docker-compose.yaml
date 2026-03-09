@@ -1,13 +1,10 @@
 services:
-  hotel-agent:
+  hotel_agent:
     build: .
     container_name: hotel_revenue_agent
+    stdin_open: true
+    tty: true
     volumes:
-      # Mapujeme lokálnu zložku ./data do kontajnera
-      # Vďaka tomu tvoja databáza nezmizne pri reštarte
       - ./data:/app/data
-      - ./src:/app/src
     env_file:
       - .env
-    stdin_open: true # Umožňuje interakciu (ak chceš písať do konzoly)
-    tty: true
