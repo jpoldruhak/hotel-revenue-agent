@@ -1,42 +1,9 @@
-\# 🏨 AI Hotel Revenue Manager (Lekcia 8)
+🏨 AI Hotel Revenue Agent (Trnava Edition)Tento projekt predstavuje inteligentného agenta pre Revenue Management, postaveného na frameworku LangGraph. Agent automatizuje proces analýzy trhu v Trnave, porovnáva internú obsadenosť s cenami konkurencie na Booking.com a navrhuje optimálnu cenovú stratégiu pomocou Wolfram Alpha.🚀 Hlavné funkcieInteraktívny Brain (GPT-4o-mini): Agent komunikuje v prirodzenom jazyku a chápe kontext hotelového biznisu.Real-time Market Monitoring: Cez rozhranie Tavily skenuje aktuálne ceny 11 kľúčových konkurentov v Trnave priamo na Booking.com.Interná SQL Databáza: Sleduje obsadenosť a základné ceny hotela na celý rok 2026.Matematická Presnosť: Výpočty cenovej elasticity a priemerov deleguje na Wolfram Alpha, čím eliminuje chyby LLM v matematike.Dockerized: Celá aplikácia beží v izolovanom kontajneri, pripravená na okamžité nasadenie.🧠 Cenová logika (Strategy)Agent nie je len "chatbot", riadi sa prísnou biznis logikou definovanou v systéme:Obsadenosť hotelaNavrhovaná stratégiaPod 50 %Cena na úrovni trhového priemeru (Market Avg)50 % – 80 %Market Avg + 10 %Nad 80 %Market Avg + 25 %🛠 Technický StackFramework: LangGraph (Stateful Multi-Actor Applications)LLM: OpenAI GPT-4o-miniSearch Engine: Tavily AI (cielené na Booking.com)Math Engine: Wolfram Alpha APIDatabase: SQLite 3Runtime: Docker & Docker Compose📦 Inštalácia a spustenie1. Príprava prostrediaVytvorte súbor .env v koreňovom priečinku a vložte svoje API kľúče:Fragment kóduOPENAI_API_KEY=sk-...
+TAVILY_API_KEY=tvly-...
+WOLFRAM_ALPHA_APPID=...
+2. Spustenie cez DockerPre interaktívny režim (pýtanie sa otázok) použite nasledujúce príkazy:Bash# Zostavenie obrazu
+docker compose build
 
-
-
-Tento projekt implementuje inteligentného agenta pre hotelierstvo pomocou \*\*LangGraph\*\* a \*\*Dockeru\*\*.
-
-
-
-\## 🚀 Funkcionalita
-
-Agent dokáže analyzovať výhodnosť cien hotela kombináciou troch zdrojov:
-
-1\. \*\*SQLite Database\*\*: Interné dáta o obsadenosti.
-
-2\. \*\*Tavily Search\*\*: Real-time prieskum cien konkurencie na internete.
-
-3\. \*\*Wolfram Alpha\*\*: Presné matematické výpočty pre cenovú optimalizáciu.
-
-
-
-\## 🛠 Tech Stack
-
-\- \*\*Framework\*\*: LangGraph (ReAct Agent)
-
-\- \*\*Model\*\*: OpenAI GPT-4o
-
-\- \*\*Prostredie\*\*: Docker \& Docker Compose
-
-\- \*\*MCP Nástroje\*\*: SQL, Tavily Search, Wolfram Alpha
-
-
-
-\## 📦 Inštalácia a spustenie
-
-1\. Vytvorte súbor `.env` a vložte API kľúče (viď `.env.example`).
-
-2\. Spustite projekt:
-
-&nbsp;  ```bash
-
-&nbsp;  docker compose up --build
-
+# Spustenie interaktívneho agenta
+docker compose run --rm hotel_agent
+📊 Sledovaná konkurencia (Compset)Agent v Trnave prioritne monitoruje týchto 11 ubytovacích zariadení:Holiday Inn, Hotel Empire, Hotel Arena, Hotel Spectrum, Hotel Saint Michael, La Pension, LONDON Boutique, Hotel Barbakan, Hotel Sheylys, Hotel Maxplaza, Penzión Patriot.📂 Štruktúra projektusrc/main.py - Hlavná logika agenta a definícia nástrojov.src/database.py - Správa SQLite databázy a generovanie cien na rok 2026.data/ - Perzistentné úložisko pre databázový súbor.Dockerfile & docker-compose.yaml - Konfigurácia prostredia.
